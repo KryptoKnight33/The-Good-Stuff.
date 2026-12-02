@@ -34,3 +34,15 @@ Fetches 5m candles from Binance.US (standard library only, works in Pydroid 3), 
 
     python3 lionswarm_pipeline.py
     python3 -m unittest discover -s tests -t .
+
+## Lionswarm dual engine
+
+- `legion_config.py` — static constants (baseline, QA scale, 528 / 111 Hz, 9/27, UTC 7–21 gate, vault path)
+- `data_engine.py` — Kraken/Bitstamp OHLCVT zip resolver (exact file-name match, timeframe fallback, records which ticker it used) and BTC/ETH/XRP hourly metric matrix
+- `kryptonite_65d.py` — 65-dimension punch-card engine
+- `rust_core/` — Rust 65D execution core (`cargo run`, `cargo test`); runs on simulated returns
+- `pine/` — TradingView strategies: MTF heatmap, liquidation mapper
+
+    pip install -r requirements.txt
+    python3 -m pytest -q tests
+    (cd rust_core && cargo test)

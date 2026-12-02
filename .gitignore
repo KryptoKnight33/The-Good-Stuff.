@@ -25,3 +25,5 @@ rustc-ice-*.txt
 __pycache__/
 *.pyc
 node_modules/
+rust_core/target/
+lionswarm_rust_telemetry.json
