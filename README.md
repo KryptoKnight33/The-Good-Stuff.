@@ -20,3 +20,10 @@ Run the coder swarm on a task (billed API calls):
 Run the tests (no installs needed, works in Termux on Android):
 
     python3 -m unittest discover -s swarm_base/tests -t .
+
+## wealthframe — contradiction matrix (paper mode)
+
+- `wealthframe/contradiction.py` — Delta-T vs Echo-S (RSI 70/30 + MACD) routing with macro-anchor veto (needs `numpy`, `pydantic`)
+- `wealthframe/tests/test_contradiction.py` — every route x macro agree/veto, input guards, macro score edges; 2 open design questions marked expectedFailure
+
+    python3 -m unittest discover -s wealthframe/tests -t .
