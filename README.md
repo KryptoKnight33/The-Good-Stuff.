@@ -46,3 +46,10 @@ Fetches 5m candles from Binance.US (standard library only, works in Pydroid 3), 
     pip install -r requirements.txt
     python3 -m pytest -q tests
     (cd rust_core && cargo test)
+
+## sovereign_terminal.py — Bridges to Freedom terminal (paper)
+
+9-frequency radial loop (72 → 168 Hz, 1.5 ratio), Coder-3 / Trader-6 / Overseer-9, 2 Hz heartbeat, sealed log.
+
+    python3 sovereign_terminal.py --cycles 1
+    python3 sovereign_terminal.py          # until Ctrl+C
