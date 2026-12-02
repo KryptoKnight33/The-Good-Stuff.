@@ -9,6 +9,14 @@
 - `swarm_base/consensus.py` — refract (3/6/9 fan-out), reflect (critique deltas), vote (deterministic tiebreak)
 - `swarm_base/missions.py` — trade-plan builder: alignment and score gates, R:R gate, capped risk, or STAND_DOWN
 
+- `swarm_base/sandbox.py` — runs candidate code against a test file in a separate process with a time limit (crash/hang isolation, not a security sandbox)
+- `swarm_base/coder_loop.py` — the coder swarm: split the task into 3/6/9 angles, each coder writes code, tests score it, failing coders get a repair pass with the failures, best score wins
+- `swarm_base/backends/claude.py` — Claude backend (`pip install anthropic`, set `ANTHROPIC_API_KEY`). Any other model plugs in as a `generate(prompt) -> str` function
+
+Run the coder swarm on a task (billed API calls):
+
+    python3 -m swarm_base.run_coders task.txt test_solution.py --angles 3 --out solution.py
+
 Run the tests (no installs needed, works in Termux on Android):
 
     python3 -m unittest discover -s swarm_base/tests -t .
