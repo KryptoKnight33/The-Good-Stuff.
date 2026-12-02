@@ -27,3 +27,10 @@ Run the tests (no installs needed, works in Termux on Android):
 - `wealthframe/tests/test_contradiction.py` — every route x macro agree/veto, input guards, macro score edges; 2 open design questions marked expectedFailure
 
     python3 -m unittest discover -s wealthframe/tests -t .
+
+## lionswarm_pipeline.py — live BTC pipeline (paper / research)
+
+Fetches 5m candles from Binance.US (standard library only, works in Pydroid 3), computes the A1 matrix and Acoustic Wave Core scalar, and saves a CSV (Colab: Drive/Kryptonite, Pydroid 3: Documents/Kryptonite, desktop: Desktop/Lionswarm_Data).
+
+    python3 lionswarm_pipeline.py
+    python3 -m unittest discover -s tests -t .
