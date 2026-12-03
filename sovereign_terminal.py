@@ -10,6 +10,7 @@ Run:  python3 sovereign_terminal.py            (loops until Ctrl+C)
 """
 
 import argparse
+import json
 import time
 from dataclasses import dataclass
 from datetime import datetime
@@ -96,6 +97,10 @@ class TraderAgent:
     def __init__(self):
         self.state = AgentState(agent_id="TRADER-6", frequency_domain=CORE, active=False)
         self.positions: List[dict] = []
+        self.closed: List[dict] = []
+        self.realized_pnl = 0.0
+        self.stop_pct = 0.02    # 2% stop loss
+        self.target_pct = 0.04  # 4% take profit (2:1 reward to risk)
         self.rsi_period = 14
         self.ema_fast = 12
         self.ema_slow = 26
@@ -129,23 +134,63 @@ class TraderAgent:
             ema = (price - ema) * multiplier + ema
         return ema
 
-    def execute(self, signal: str, asset: str, quantity: float):
-        """Record a PAPER trade at 108Hz — the marketplace activation"""
+    def open_position(self, asset: str) -> Optional[dict]:
+        """The open paper position for an asset, if any (one at a time per asset)."""
+        for pos in self.positions:
+            if pos['asset'] == asset and pos.get('status', 'open') == 'open':
+                return pos
+        return None
+
+    def execute(self, signal: str, asset: str, quantity: float, price: Optional[float] = None):
+        """Record a PAPER trade at 108Hz — the marketplace activation.
+
+        BUY opens a long, SELL opens a short. With a price, the stop loss and
+        take profit are set from stop_pct / target_pct so 112Hz can close it.
+        """
         self.state.active_frequency = Frequency.SOVEREIGN_SPECIALTY
         self.state.active = True
         position = {
             'asset': asset,
             'signal': signal,
+            'side': 'long' if signal == 'BUY' else 'short',
             'quantity': quantity,
             'timestamp': datetime.now(),
             'frequency': Frequency.SOVEREIGN_SPECIALTY.value,
             'sealed': False,
             'paper': True,
+            'status': 'open',
         }
+        if price is not None:
+            direction = 1 if signal == 'BUY' else -1
+            position['entry'] = price
+            position['stop'] = price * (1 - direction * self.stop_pct)
+            position['target'] = price * (1 + direction * self.target_pct)
         self.positions.append(position)
         self.state.last_action = f"EXECUTE:{signal}:{asset}"
         self.state.load = min(1.0, self.state.load + 0.2)
         return position
+
+    def check_exits(self, asset: str, price: float) -> List[dict]:
+        """112Hz exit: close open positions whose stop loss or take profit was hit."""
+        self.state.active_frequency = Frequency.BRIDGES_FREEDOM
+        closed = []
+        for pos in self.positions:
+            if pos['asset'] != asset or pos.get('status') != 'open' or 'entry' not in pos:
+                continue
+            if pos['side'] == 'long':
+                hit = 'STOP' if price <= pos['stop'] else 'TARGET' if price >= pos['target'] else None
+                pnl = (price - pos['entry']) * pos['quantity']
+            else:
+                hit = 'STOP' if price >= pos['stop'] else 'TARGET' if price <= pos['target'] else None
+                pnl = (pos['entry'] - price) * pos['quantity']
+            if hit:
+                pos.update(status='closed', exit=price, exit_reason=hit, pnl=pnl,
+                           exit_timestamp=datetime.now())
+                self.realized_pnl += pnl
+                self.closed.append(pos)
+                closed.append(pos)
+                self.state.last_action = f"EXIT:{hit}:{asset}:{pnl:+.2f}"
+        return closed
 
 
 class OverseerAgent:
@@ -217,6 +262,7 @@ class SovereignTerminal:
         # System state
         self.running = False
         self.cycle_count = 0
+        self.trade_log: Optional[str] = None
 
     def _init_frequency_states(self) -> Dict[Frequency, dict]:
         """Initialize the 9 frequency states with their logic"""
@@ -255,10 +301,15 @@ class SovereignTerminal:
 
     def _sovereign_specialty_logic(self, data: dict):
         """108Hz: Marketplace, paper trade execution"""
-        rsi = self.trader.calculate_rsi(data.get('prices', []))
+        prices = data.get('prices', [])
+        asset = data.get('asset', 'UNKNOWN')
+        rsi = self.trader.calculate_rsi(prices)
         signal = 'BUY' if rsi < 30 else 'SELL' if rsi > 70 else 'HOLD'
+        if signal != 'HOLD' and self.trader.open_position(asset):
+            return {'status': 'held (position already open)', 'rsi': rsi, 'frequency': 108.0}
         if signal != 'HOLD':
-            position = self.trader.execute(signal, data.get('asset', 'UNKNOWN'), data.get('quantity', 0))
+            position = self.trader.execute(signal, asset, data.get('quantity', 0),
+                                           price=prices[-1] if prices else None)
             return {'status': 'executed', 'signal': signal, 'rsi': rsi, 'position': position, 'frequency': 108.0}
         return {'status': 'held', 'rsi': rsi, 'frequency': 108.0}
 
@@ -267,8 +318,17 @@ class SovereignTerminal:
         return {'status': 'renewed', 'frequency': 110.0}
 
     def _bridges_freedom_logic(self, data: dict):
-        """112Hz: Release, position exit (placeholder)"""
-        return {'status': 'released', 'frequency': 112.0}
+        """112Hz: Release — close paper positions at their stop loss or take profit"""
+        prices = data.get('prices', [])
+        if not prices:
+            return {'status': 'no price', 'frequency': 112.0}
+        closed = self.trader.check_exits(data.get('asset', 'UNKNOWN'), prices[-1])
+        if not closed:
+            open_pos = self.trader.open_position(data.get('asset', 'UNKNOWN'))
+            status = 'holding open position' if open_pos else 'flat'
+            return {'status': status, 'frequency': 112.0}
+        summary = ', '.join(f"{p['side']} {p['exit_reason']} {p['pnl']:+.2f}" for p in closed)
+        return {'status': f'released: {summary}', 'closed': closed, 'frequency': 112.0}
 
     def _bridges_health_logic(self, data: dict):
         """162Hz: Validation, system health check"""
@@ -302,11 +362,19 @@ class SovereignTerminal:
         self.overseer.heartbeat()
         return result
 
-    def run(self, cycles: int = 0, pause: float = 0.5, data_source=None):
+    def _log_trade(self, pos: dict):
+        """Append a paper trade event to trade_log (JSON lines) when one is set."""
+        if not self.trade_log:
+            return
+        with open(self.trade_log, 'a') as fh:
+            fh.write(json.dumps(pos, default=str) + '\n')
+
+    def run(self, cycles: int = 0, pause: float = 0.5, data_source=None, every: float = 0.0):
         """The main loop — the 528Hz ground state.
 
         cycles=0 runs until Ctrl+C; otherwise stops after that many full rotations.
         data_source() returns the dict fed to each frequency (simulated by default).
+        every = seconds to wait between rotations (e.g. 60 when using live candles).
         """
         self.running = True
         verify_ratio()
@@ -326,13 +394,20 @@ class SovereignTerminal:
                 for freq in Frequency:
                     self.shift_frequency(freq)
                     result = self.execute_cycle(data)
-                    print(f"[{freq.value:6.1f}Hz] {freq.name}: {result['status']}")
+                    extra = f" (RSI {result['rsi']:.1f})" if 'rsi' in result else ""
+                    print(f"[{freq.value:6.1f}Hz] {freq.name}: {result['status']}{extra}")
+                    for pos in result.get('closed', []) + ([result['position']] if 'position' in result else []):
+                        self._log_trade(pos)
                     time.sleep(pause)
                 self.cycle_count += 1
-                print(f"--- Cycle {self.cycle_count} complete. Heartbeats: {self.overseer.beats}. "
-                      f"Seals: {self.overseer.state.seal_count} ---\n")
+                price = data.get('prices', [None])[-1] if data.get('prices') else None
+                print(f"--- Cycle {self.cycle_count} complete. Price: {price}. "
+                      f"Paper P&L: {self.trader.realized_pnl:+.2f}. "
+                      f"Heartbeats: {self.overseer.beats}. Seals: {self.overseer.state.seal_count} ---\n")
                 if cycles and self.cycle_count >= cycles:
                     self.running = False
+                elif every:
+                    time.sleep(every)
         except KeyboardInterrupt:
             self.running = False
         print("Terminal sealed. The covenant stands.")
@@ -342,9 +417,40 @@ class SovereignTerminal:
 # THE ENTRY POINT
 # ─────────────────────────────────────────────────────────────
 
+def live_data_source(symbol: str = "BTCUSDT", interval: str = "5m", limit: int = 100,
+                     quantity: float = 0.001, fetcher=None):
+    """Price feed from Binance.US public candles (via lionswarm_pipeline). No API key needed.
+
+    Returns a callable for SovereignTerminal.run(data_source=...). If a fetch fails it
+    returns no prices, so the trader HOLDs instead of trading on stale or fake numbers.
+    """
+    if fetcher is None:
+        from lionswarm_pipeline import PublicDataIngestionEngine  # pandas only loads in live mode
+        fetcher = PublicDataIngestionEngine().fetch_live_bars
+
+    def source() -> dict:
+        df = fetcher(symbol=symbol, interval=interval, limit=limit)
+        prices = [] if df is None or df.empty else [float(x) for x in df['close']]
+        return {'prices': prices, 'asset': symbol, 'quantity': quantity}
+    return source
+
+
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(description="Bridges to Freedom terminal (paper)")
     ap.add_argument("--cycles", type=int, default=0, help="full rotations to run (0 = until Ctrl+C)")
     ap.add_argument("--pause", type=float, default=0.5, help="seconds between frequencies")
+    ap.add_argument("--live", action="store_true", help="use live Binance.US candles instead of demo prices")
+    ap.add_argument("--symbol", default="BTCUSDT")
+    ap.add_argument("--interval", default="5m", help="candle size, e.g. 1m 5m 15m 1h")
+    ap.add_argument("--quantity", type=float, default=0.001, help="paper position size")
+    ap.add_argument("--stop", type=float, default=0.02, help="stop loss fraction (0.02 = 2%%)")
+    ap.add_argument("--target", type=float, default=0.04, help="take profit fraction (0.04 = 4%%)")
+    ap.add_argument("--every", type=float, default=0.0, help="seconds to wait between rotations")
+    ap.add_argument("--log", default=None, help="append paper trades to this JSON-lines file")
     args = ap.parse_args()
-    SovereignTerminal().run(cycles=args.cycles, pause=args.pause)
+
+    term = SovereignTerminal()
+    term.trader.stop_pct, term.trader.target_pct = args.stop, args.target
+    term.trade_log = args.log
+    source = live_data_source(args.symbol, args.interval, quantity=args.quantity) if args.live else None
+    term.run(cycles=args.cycles, pause=args.pause, data_source=source, every=args.every)

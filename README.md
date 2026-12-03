@@ -53,3 +53,9 @@ Fetches 5m candles from Binance.US (standard library only, works in Pydroid 3), 
 
     python3 sovereign_terminal.py --cycles 1
     python3 sovereign_terminal.py          # until Ctrl+C
+
+### Terminal live mode (paper)
+`python3 sovereign_terminal.py --live --every 60 --log paper_trades.jsonl`
+- 108 Hz: RSI(14) on live Binance.US candles. Below 30 opens a paper long, above 70 a paper short. One position per asset.
+- 112 Hz: closes at the stop loss (`--stop 0.02`) or take profit (`--target 0.04`) and tracks paper P&L.
+- If the price fetch fails, it holds. Nothing is sent to any exchange.
