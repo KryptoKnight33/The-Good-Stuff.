@@ -28,3 +28,4 @@ node_modules/
 rust_core/target/
 lionswarm_rust_telemetry.json
 paper_trades*.jsonl
+heatmap_out/

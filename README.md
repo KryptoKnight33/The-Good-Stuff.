@@ -59,3 +59,14 @@ Fetches 5m candles from Binance.US (standard library only, works in Pydroid 3), 
 - 108 Hz: RSI(14) on live Binance.US candles. Below 30 opens a paper long, above 70 a paper short. One position per asset.
 - 112 Hz: closes at the stop loss (`--stop 0.02`) or take profit (`--target 0.04`) and tracks paper P&L.
 - If the price fetch fails, it holds. Nothing is sent to any exchange.
+
+## heatmap_engine.py — historical heat map (research / paper)
+Reads Kraken OHLCVT CSVs (`<PAIR>_<minutes>.csv`) and builds, per timeframe, a grid of
+rate-of-change bucket x relative-volume bucket -> how often price was higher `--horizon` bars later,
+the average move, and the typical run for and against. It learns on the first 70% of history and
+checks the last 30% it never saw. Only timeframes that pass (`EDGE_HOLDS`) can produce a paper plan,
+with the stop and target taken from that cell's history and sizing from `swarm_base.missions`.
+
+    python3 heatmap_engine.py --data ~/kraken --pair XBTUSD --tf 60 240 1440
+
+Output CSVs go to `heatmap_out/` (git-ignored). Run it where the data lives; never commit the data.
