@@ -1,0 +1,52 @@
+// ==========================================
+// SCRIPT 1: LIONSWARM MTF HEATMAP & NOISE FILTER
+// ==========================================
+//@version=5
+strategy("USSE Pro Scout Strategy - Lionswarm Heatmap", overlay=true)
+baseline_entry = 1.3716
+plot(baseline_entry, color=color.new(color.fuchsia, 0), title="Commander's Baseline")
+fast_len = 9
+slow_len = 27
+
+isBearish(tf) =>
+    f_ema = request.security(syminfo.tickerid, tf, ta.ema(close, fast_len))
+    s_ema = request.security(syminfo.tickerid, tf, ta.ema(close, slow_len))
+    f_ema < s_ema
+
+bear_4h = isBearish("240")
+bear_1h = isBearish("60")
+bear_15m = isBearish("15")
+bear_5m = isBearish("5")
+bear_1m = isBearish("1")
+
+tf_alignment = bear_4h and bear_1h
+
+cross_15m = request.security(syminfo.tickerid, "15", ta.crossunder(ta.ema(close, fast_len), ta.ema(close, slow_len)))
+cross_5m = request.security(syminfo.tickerid, "5", ta.crossunder(ta.ema(close, fast_len), ta.ema(close, slow_len)))
+cross_1m = request.security(syminfo.tickerid, "1", ta.crossunder(ta.ema(close, fast_len), ta.ema(close, slow_len)))
+
+if (tf_alignment)
+    if (cross_15m)
+        strategy.entry("Swarm_Short_15M", strategy.short)
+        alert('{"agent": "Delta-T", "action": "execute_short", "timeframe": "15m"}')
+    else if (cross_5m)
+        strategy.entry("Swarm_Short_5M", strategy.short)
+        alert('{"agent": "Delta-T", "action": "execute_short", "timeframe": "5m"}')
+    else if (cross_1m)
+        strategy.entry("Swarm_Short_1M", strategy.short)
+        alert('{"agent": "Delta-T", "action": "execute_short", "timeframe": "1m"}')
+
+var table heatmap = table.new(position.bottom_right, 2, 6, border_width=1)
+if barstate.islast
+    table.cell(heatmap, 0, 0, "TIMEFRAME", text_color=color.white, bgcolor=color.black)
+    table.cell(heatmap, 1, 0, "SWARM STATUS", text_color=color.white, bgcolor=color.black)
+    table.cell(heatmap, 0, 1, "4-Hour Anchor", text_color=color.white, bgcolor=color.gray)
+    table.cell(heatmap, 1, 1, bear_4h ? "ACTIVE SHORT" : "STANDBY", text_color=color.white, bgcolor=bear_4h ? color.red : color.green)
+    table.cell(heatmap, 0, 2, "1-Hour", text_color=color.white, bgcolor=color.gray)
+    table.cell(heatmap, 1, 2, bear_1h ? "ALIGNED" : "UNALIGNED", text_color=color.white, bgcolor=bear_1h ? color.red : color.green)
+    table.cell(heatmap, 0, 3, "15-Minute", text_color=color.white, bgcolor=color.gray)
+    table.cell(heatmap, 1, 3, bear_15m ? "ALIGNED" : "UNALIGNED", text_color=color.white, bgcolor=bear_15m ? color.red : color.green)
+    table.cell(heatmap, 0, 4, "5-Minute", text_color=color.white, bgcolor=color.gray)
+    table.cell(heatmap, 1, 4, bear_5m ? "ALIGNED" : "UNALIGNED", text_color=color.white, bgcolor=bear_5m ? color.red : color.green)
+    table.cell(heatmap, 0, 5, "1-Minute", text_color=color.white, bgcolor=color.gray)
+    table.cell(heatmap, 1, 5, bear_1m ? "ALIGNED" : "UNALIGNED", text_color=color.white, bgcolor=bear_1m ? color.red : color.green)

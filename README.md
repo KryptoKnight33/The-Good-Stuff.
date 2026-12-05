@@ -1,0 +1,72 @@
+# The Good Stuff
+
+## swarm_base — agent / swarm / legion base (Python stdlib only)
+
+- `swarm_base/charter.py` — 528 ground state, 3-6-9 vortex, Circle of Fifths, 102–119 spectrum (primaries 108/110/112), roles, A1
+- `swarm_base/scaling.py` — vortex cycles and weights, ring sizes, fifths walk, three-length scaling
+- `swarm_base/spectrum.py` — channel to weight map (N Hz -> N/100), with a range check
+- `swarm_base/agents.py` — AgentSpec / Swarm / Legion; members -> overseer -> A1 -> command center
+- `swarm_base/consensus.py` — refract (3/6/9 fan-out), reflect (critique deltas), vote (deterministic tiebreak)
+- `swarm_base/missions.py` — trade-plan builder: alignment and score gates, R:R gate, capped risk, or STAND_DOWN
+
+- `swarm_base/sandbox.py` — runs candidate code against a test file in a separate process with a time limit (crash/hang isolation, not a security sandbox)
+- `swarm_base/coder_loop.py` — the coder swarm: split the task into 3/6/9 angles, each coder writes code, tests score it, failing coders get a repair pass with the failures, best score wins
+- `swarm_base/backends/claude.py` — Claude backend (`pip install anthropic`, set `ANTHROPIC_API_KEY`). Any other model plugs in as a `generate(prompt) -> str` function
+
+Run the coder swarm on a task (billed API calls):
+
+    python3 -m swarm_base.run_coders task.txt test_solution.py --angles 3 --out solution.py
+
+Run the tests (no installs needed, works in Termux on Android):
+
+    python3 -m unittest discover -s swarm_base/tests -t .
+
+## wealthframe — contradiction matrix (paper mode)
+
+- `wealthframe/contradiction.py` — Delta-T vs Echo-S (RSI 70/30 + MACD) routing with macro-anchor veto (needs `numpy`, `pydantic`)
+- `wealthframe/tests/test_contradiction.py` — every route x macro agree/veto, input guards, macro score edges; 2 open design questions marked expectedFailure
+
+    python3 -m unittest discover -s wealthframe/tests -t .
+
+## lionswarm_pipeline.py — live BTC pipeline (paper / research)
+
+Fetches 5m candles from Binance.US (standard library only, works in Pydroid 3), computes the A1 matrix and Acoustic Wave Core scalar, and saves a CSV (Colab: Drive/Kryptonite, Pydroid 3: Documents/Kryptonite, desktop: Desktop/Lionswarm_Data).
+
+    python3 lionswarm_pipeline.py
+    python3 -m unittest discover -s tests -t .
+
+## Lionswarm dual engine
+
+- `legion_config.py` — static constants (baseline, QA scale, 528 / 111 Hz, 9/27, UTC 7–21 gate, vault path)
+- `data_engine.py` — Kraken/Bitstamp OHLCVT zip resolver (exact file-name match, timeframe fallback, records which ticker it used) and BTC/ETH/XRP hourly metric matrix
+- `kryptonite_65d.py` — 65-dimension punch-card engine
+- `rust_core/` — Rust 65D execution core (`cargo run`, `cargo test`); runs on simulated returns
+- `pine/` — TradingView strategies: MTF heatmap, liquidation mapper
+
+    pip install -r requirements.txt
+    python3 -m pytest -q tests
+    (cd rust_core && cargo test)
+
+## sovereign_terminal.py — Bridges to Freedom terminal (paper)
+
+9-frequency radial loop (72 → 168 Hz, 1.5 ratio), Coder-3 / Trader-6 / Overseer-9, 2 Hz heartbeat, sealed log.
+
+    python3 sovereign_terminal.py --cycles 1
+    python3 sovereign_terminal.py          # until Ctrl+C
+
+### Terminal live mode (paper)
+`python3 sovereign_terminal.py --live --every 60 --log paper_trades.jsonl`
+- 108 Hz: RSI(14) on live Binance.US candles. Below 30 opens a paper long, above 70 a paper short. One position per asset.
+- 112 Hz: closes at the stop loss (`--stop 0.02`) or take profit (`--target 0.04`) and tracks paper P&L.
+- If the price fetch fails, it holds. Nothing is sent to any exchange.
+
+## heatmap_engine.py — historical heat map (research / paper)
+Reads Kraken OHLCVT CSVs (`<PAIR>_<minutes>.csv`) and builds, per timeframe, a grid of
+rate-of-change bucket x relative-volume bucket -> how often price was higher `--horizon` bars later,
+the average move, and the typical run for and against. It learns on the first 70% of history and
+checks the last 30% it never saw. Only timeframes that pass (`EDGE_HOLDS`) can produce a paper plan,
+with the stop and target taken from that cell's history and sizing from `swarm_base.missions`.
+
+    python3 heatmap_engine.py --data ~/kraken --pair XBTUSD --tf 60 240 1440
+
+Output CSVs go to `heatmap_out/` (git-ignored). Run it where the data lives; never commit the data.

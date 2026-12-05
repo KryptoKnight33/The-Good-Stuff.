@@ -1,0 +1,32 @@
+// ==========================================
+// SCRIPT 2: LIONSWARM LIQUIDATION MAPPER
+// ==========================================
+//@version=5
+strategy("USSE Pro Scout Liquidation Mapper", overlay=true, max_labels_count=50)
+baseline_entry = 1.3716
+plot(baseline_entry, color=color.new(color.fuchsia, 0), title="Baseline 1.3716", linewidth=2)
+
+leftBars = input.int(10, title="Pivot Left Bars")
+rightBars = input.int(10, title="Pivot Right Bars")
+pivotLow = ta.pivotlow(low, leftBars, rightBars)
+
+var float lastPivotLow = na
+if not na(pivotLow)
+    lastPivotLow := pivotLow
+
+liq_50x = lastPivotLow * 0.98 // 2% drop
+liq_20x = lastPivotLow * 0.95 // 5% drop
+liq_10x = lastPivotLow * 0.90 // 10% drop
+
+plot(lastPivotLow, color=color.new(color.gray, 50), title="Retail Pivot Low", style=plot.style_circles)
+plot(liq_50x, color=color.new(color.orange, 0), title="50x Cascade Zone", linewidth=2)
+plot(liq_20x, color=color.new(color.red, 0), title="20x Cascade Zone", linewidth=2)
+plot(liq_10x, color=color.new(color.maroon, 0), title="10x Cascade Zone", linewidth=2)
+
+cascadeTrigger = ta.crossunder(close, liq_50x)
+if (cascadeTrigger)
+    strategy.entry("Swarm_Cascade_Short", strategy.short)
+    alert('{"agent": "Delta-T", "action": "execute_short", "trigger": "50x_liquidation"}')
+
+if (ta.crossunder(close, liq_10x) and strategy.position_size < 0)
+    strategy.close("Swarm_Cascade_Short", comment="Cascade Exhaustion Exit")
