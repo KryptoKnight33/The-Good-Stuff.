@@ -70,3 +70,11 @@ with the stop and target taken from that cell's history and sizing from `swarm_b
     python3 heatmap_engine.py --data ~/kraken --pair XBTUSD --tf 60 240 1440
 
 Output CSVs go to `heatmap_out/` (git-ignored). Run it where the data lives; never commit the data.
+
+## a1_master_matrix.py — Pine strategy port + Hz control test
+Triple-EMA axis, ATR bands, RSI-gated entries (trend or oversold mode), ATR stop/target.
+Compares the Hz-labelled length weights (1.02–1.19) against an unlabelled control set.
+`trading_backtest.py` is a stand-in that makes random (patternless) control markets.
+
+    python3 a1_master_matrix.py                                         # synthetic control markets
+    python3 a1_master_matrix.py --kraken ~/kraken/XBTUSD_60.csv --chunks 10   # real history
