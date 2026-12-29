@@ -30,3 +30,4 @@ lionswarm_rust_telemetry.json
 paper_trades*.jsonl
 heatmap_out/
 tide_out/
+bridges_record/

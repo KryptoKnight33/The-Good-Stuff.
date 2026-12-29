@@ -60,6 +60,33 @@ Fetches 5m candles from Binance.US (standard library only, works in Pydroid 3), 
 - 112 Hz: closes at the stop loss (`--stop 0.02`) or take profit (`--target 0.04`) and tracks paper P&L.
 - If the price fetch fails, it holds. Nothing is sent to any exchange.
 
+## bridges_agents.py: a nine-agent team for every strategy (paper only)
+Six strategies x nine roles = 54 rule-based agents on live Binance.US BTC candles. Standard library only, so it
+runs in Pydroid 3. No exchange login, no keys, no order code. The nine roles are the nine frequencies of the terminal.
+
+    python3 bridges_agents.py              # catch up to now, print the board, exit
+    python3 bridges_agents.py --watch      # keep running
+    python3 bridges_agents.py --stop       # kill switch (--resume to release)
+    python3 bridges_agents.py --verify     # check that the decision log was not altered
+
+Each trading team starts with $1,000 of paper money, risks about 1% per trade, never borrows and pays 0.10% per round trip.
+New trades stop when all teams together lose 2% in a UTC day, and a team 10% below its best is benched. An agent is
+counted as working only if it did its job on the latest candle. Missed candles are replayed in order on the next run.
+
+Replay on Bitstamp prices, each year started fresh with $1,000 and the bench rule off (2026 ends Dec 28):
+
+| Strategy | 2023 | 2024 | 2025 | 2026 |
+|---|---|---|---|---|
+| Tide timing, calls right | 236 of 260 | 255 of 262 | 251 of 261 | 248 of 257 |
+| RSI reversal | $952 | $1,183 | $864 | $633 |
+| Tide divergence | $898 | $598 | $764 | $736 |
+| Lion 4-hour short (exit added) | $922 | $972 | $953 | $1,049 |
+| Lion gatekeeper (exit added, no 1m cross) | $868 | $1,034 | $912 | $1,084 |
+| Liquidation cascade (2% stop added) | $1,049 | $894 | $1,047 | $1,101 |
+
+None of these is proven to make money. Not included: the 65D card (its full match cannot be reached), the A1 matrix
+(it has no buy or sell rule) and `heatmap_engine.py` (it needs downloaded history).
+
 ## heatmap_engine.py — historical heat map (research / paper)
 Reads Kraken OHLCVT CSVs (`<PAIR>_<minutes>.csv`) and builds, per timeframe, a grid of
 rate-of-change bucket x relative-volume bucket -> how often price was higher `--horizon` bars later,
