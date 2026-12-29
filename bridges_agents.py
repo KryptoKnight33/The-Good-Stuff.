@@ -294,38 +294,46 @@ STRATEGIES = [s() for s in (TideWatch, RsiReversal, TideDivergence, LionTrend, L
 # ───────────── the record ─────────────
 
 class Vault:
-    """State file plus an append-only log in which every line is chained to the one before it."""
+    """State file plus monthly append-only logs in which every line is chained to the one before it."""
 
     def __init__(self, folder):
         self.folder = folder
         os.makedirs(folder, exist_ok=True)
-        self.state_path, self.log_path, self.stop_path = (
-            os.path.join(folder, n) for n in ("state.json", "decisions.jsonl", "STOP"))
+        self.state_path, self.stop_path = os.path.join(folder, "state.json"), os.path.join(folder, "STOP")
 
     def killed(self):
         return os.path.exists(self.stop_path)
 
+    def logs(self):
+        return sorted(n for n in os.listdir(self.folder) if n.startswith("decisions-") and n.endswith(".jsonl"))
+
     def load(self):
         if not os.path.exists(self.state_path):
-            if os.path.exists(self.log_path):
+            if self.logs():
                 raise SystemExit("The log exists but state.json is missing. Move the folder aside to start a new record.")
             return None
         with open(self.state_path) as fh:
             state = json.load(fh)
-        size = os.path.getsize(self.log_path) if os.path.exists(self.log_path) else 0
-        if size < state["log_size"]:
-            raise SystemExit("The decision log is shorter than it should be. Run --verify.")
-        if size > state["log_size"]:                        # the last run was cut off before it saved
-            with open(self.log_path, "r+b") as fh:
-                fh.truncate(state["log_size"])
+        for name in sorted(set(self.logs()) | set(state["logs"])):
+            path, known = os.path.join(self.folder, name), state["logs"].get(name, 0)
+            size = os.path.getsize(path) if os.path.exists(path) else 0
+            if size < known:
+                raise SystemExit(f"{name} is shorter than it should be: decisions are missing.")
+            if size > known:                                 # the last run was cut off before it saved
+                with open(path, "r+b") as fh:
+                    fh.truncate(known)
         return state
 
     def save(self, state, lines):
-        with open(self.log_path, "ab") as fh:
-            fh.write("".join(x + "\n" for x in lines).encode())
-            fh.flush()
-            os.fsync(fh.fileno())
-            state["log_size"] = fh.tell()
+        months = {}
+        for month, line in lines:
+            months.setdefault(f"decisions-{month}.jsonl", []).append(line + "\n")
+        for name, text in months.items():
+            with open(os.path.join(self.folder, name), "ab") as fh:
+                fh.write("".join(text).encode())
+                fh.flush()
+                os.fsync(fh.fileno())
+                state["logs"][name] = fh.tell()
         tmp = self.state_path + ".tmp"
         with open(tmp, "w") as fh:
             json.dump(state, fh, indent=1)
@@ -335,13 +343,14 @@ class Vault:
         state, prev, n = self.load(), "", 0
         if state is None:
             return True, 0
-        with open(self.log_path) as fh:
-            for line in fh:
-                row = json.loads(line)
-                sealed = row.pop("seal")
-                if seal(prev, row) != sealed:
-                    return False, n + 1
-                prev, n = sealed, n + 1
+        for name in self.logs():
+            with open(os.path.join(self.folder, name)) as fh:
+                for line in fh:
+                    row = json.loads(line)
+                    sealed = row.pop("seal")
+                    if seal(prev, row) != sealed:
+                        return False, n + 1
+                    prev, n = sealed, n + 1
         return prev == state["seal"], n
 
 
@@ -368,7 +377,7 @@ class Bridges:
         self.state = vault.load()
         if self.state is None:
             t = start // STEP * STEP
-            self.state = {"symbol": symbol, "started": t, "last": t, "price": None, "seal": "", "log_size": 0,
+            self.state = {"symbol": symbol, "started": t, "last": t, "price": None, "seal": "", "logs": {},
                           "day": None, "day_open": None, "day_stopped": False,
                           "teams": {s.key: new_team() for s in STRATEGIES}}
         elif self.state["symbol"] != symbol:
@@ -405,7 +414,7 @@ class Bridges:
         st["last"] = t
         # 165 Hz writes one line for all teams; 168 Hz chains it to the line before.
         sealed = seal(st["seal"], row)
-        self.lines.append(json.dumps({**row, "seal": sealed}, sort_keys=True))
+        self.lines.append((row["t"][:7], json.dumps({**row, "seal": sealed}, sort_keys=True)))
         st["seal"] = sealed
         for team in st["teams"].values():
             self.did(team, "record", t, True, "decision written")

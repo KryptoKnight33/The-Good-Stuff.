@@ -73,6 +73,10 @@ Each trading team starts with $1,000 of paper money, risks about 1% per trade, n
 New trades stop when all teams together lose 2% in a UTC day, and a team 10% below its best is benched. An agent is
 counted as working only if it did its job on the latest candle. Missed candles are replayed in order on the next run.
 
+**Hourly on GitHub:** `.github/workflows/bridges-agents.yml` runs the agents every hour and saves the paper record,
+which anyone can see, on the [`agent-record` branch](../../blob/agent-record/BOARD.md). To stop or resume new trades from
+a phone: Actions, "Bridges to Freedom agents", Run workflow, then pick `stop` or `resume`.
+
 Replay on Bitstamp prices, each year started fresh with $1,000 and the bench rule off (2026 ends Dec 28):
 
 | Strategy | 2023 | 2024 | 2025 | 2026 |

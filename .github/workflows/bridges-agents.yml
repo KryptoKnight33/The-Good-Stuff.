@@ -1,0 +1,76 @@
+# Paper trading only. Runs the agents hourly and saves their record on the agent-record branch.
+name: Bridges to Freedom agents
+
+on:
+  schedule:
+    - cron: "17 * * * *"
+  push:
+    branches: [main]
+    paths: [bridges_agents.py, .github/workflows/bridges-agents.yml]
+  workflow_dispatch:
+    inputs:
+      action:
+        description: "run = catch up now, stop = no new paper trades, resume = allow them again"
+        type: choice
+        options: [run, stop, resume]
+        default: run
+
+permissions:
+  contents: write
+
+concurrency:
+  group: bridges-agents
+  cancel-in-progress: false
+
+jobs:
+  agents:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Open the record
+        run: |
+          set -euo pipefail
+          # An error reading GitHub must not look like "no record yet", or the record would start over.
+          found=$(git ls-remote --heads origin agent-record)
+          if [ -n "$found" ]; then
+            git fetch --depth 1 origin agent-record
+            git worktree add -B agent-record record FETCH_HEAD
+          else
+            git worktree add --detach record
+            cd record
+            git checkout --orphan agent-record
+            git rm -rfq .
+          fi
+
+      - name: Run the agents
+        env:
+          ACTION: ${{ inputs.action || 'run' }}
+        run: |
+          set -euo pipefail
+          if [ "$ACTION" != run ]; then python3 bridges_agents.py --folder record --"$ACTION"; fi
+          for try in 1 2 3; do
+            if python3 bridges_agents.py --folder record --detail > board.txt; then ok=1; break; fi
+            cat board.txt; ok=0; sleep 20
+          done
+          cat board.txt
+          if [ "$ok" = 1 ]; then
+            python3 bridges_agents.py --folder record --verify
+            { echo '# Agent board'; echo; echo 'Paper money only. Updated about once an hour.'; echo; echo '```text'; cat board.txt; echo '```'; } > record/BOARD.md
+            { echo '```text'; cat board.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          fi
+          echo "ok=$ok" >> "$GITHUB_ENV"
+
+      - name: Save the record
+        run: |
+          set -euo pipefail
+          cd record
+          git add -A
+          if ! git diff --cached --quiet; then
+            git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
+              commit -qm "Agent record $(date -u '+%Y-%m-%d %H:%M') UTC"
+            git push origin agent-record
+          fi
+          [ "$ok" = 1 ] || { echo "No prices this hour. The next run catches up."; exit 1; }

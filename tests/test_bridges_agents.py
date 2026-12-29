@@ -197,13 +197,13 @@ class TestRecord(Base):
         b = self.bridges()
         b.run(make_market(1), T0 + 20 * ba.STEP)
         self.assertEqual(b.vault.verify(), (True, 20))
-        with open(b.vault.log_path) as fh:
+        with open(os.path.join(b.vault.folder, "decisions-2026-06.jsonl")) as fh:
             lines = fh.readlines()
         row = json.loads(lines[4])
         row["price"] = 123.0
         lines[4] = json.dumps(row, sort_keys=True) + "\n"
-        b.state["log_size"] = sum(map(len, lines))
-        with open(b.vault.log_path, "w") as fh:
+        b.state["logs"]["decisions-2026-06.jsonl"] = sum(map(len, lines))
+        with open(os.path.join(b.vault.folder, "decisions-2026-06.jsonl"), "w") as fh:
             fh.writelines(lines)
         with open(b.vault.state_path, "w") as fh:
             json.dump(b.state, fh)
@@ -213,10 +213,19 @@ class TestRecord(Base):
         mk = make_market(1)
         b = self.bridges()
         b.run(mk, T0 + 5 * ba.STEP)
-        with open(b.vault.log_path, "a") as fh:
+        with open(os.path.join(b.vault.folder, "decisions-2026-06.jsonl"), "a") as fh:
             fh.write('{"half": ')
         self.bridges().run(mk, T0 + 9 * ba.STEP)
         self.assertEqual(self.bridges().vault.verify(), (True, 9))
+
+    def test_a_new_month_starts_a_new_file_in_the_same_chain(self):
+        b = self.bridges(start=T0 - 5 * ba.STEP)
+        b.run(make_market(1), T0 + 5 * ba.STEP)
+        self.assertEqual(b.vault.logs(), ["decisions-2026-05.jsonl", "decisions-2026-06.jsonl"])
+        self.assertEqual(b.vault.verify(), (True, 10))
+        os.remove(os.path.join(b.vault.folder, "decisions-2026-05.jsonl"))
+        with self.assertRaises(SystemExit):
+            b.vault.verify()
 
 
 class TestRules(unittest.TestCase):
