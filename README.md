@@ -70,3 +70,24 @@ with the stop and target taken from that cell's history and sizing from `swarm_b
     python3 heatmap_engine.py --data ~/kraken --pair XBTUSD --tf 60 240 1440
 
 Output CSVs go to `heatmap_out/` (git-ignored). Run it where the data lives; never commit the data.
+
+## tide_direction.py: which patterns predict direction? (research)
+Tests six pattern families, the first 15-minute candle of five sessions, and three models on 1-minute BTC candles.
+Follow/fade is decided on 2016-2022; 2023 onward only grades it. Models retrain each January on past data.
+
+    pip install scikit-learn        # models only; skip with --no-models
+    python3 tide_direction.py --data btcusd_1min_history.csv.gz btcusd_1min_latest.csv --out tide_out
+
+Accepts Kraken `XBTUSD_1.csv` or [Bitstamp minute data](https://github.com/ff137/bitstamp-btcusd-minute-data). Result on
+Bitstamp, Jan 2016 to Dec 28 2026 (exam years only):
+
+| Question | Result |
+|---|---|
+| Will the next hour move more than usual? (trees, P >= 0.8) | right 95.9% of 2,279 calls |
+| Same, weekdays 10-11 AM New York, clock only | right 95.2% of 1,040 hours |
+| Direction, highest-scoring rule (fade a big hour on ordinary volume, 1h) | right 59.5% of 388 calls, +0.05% per trade before costs |
+| Direction, fade a 24h breakout (4h) | right 56.1%, +0.005% per trade before costs |
+| Direction, follow the first 15-minute candle (4h) | right 50.2% |
+| Direction tests that beat chance in both periods | 22 of 108; none of the 22 cleared a 0.10% round-trip cost |
+
+Use it to schedule when to pay attention, not to choose a side.
