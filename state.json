@@ -1,11 +1,11 @@
 {
  "symbol": "BTCUSDT",
  "started": 1798517100000,
- "last": 1798595400000,
- "price": 48185.08,
- "seal": "f6df84854832b49cae799362978db49f5ed448622853af60e3e3567e73e5b50a",
+ "last": 1798622400000,
+ "price": 48629.3,
+ "seal": "ada24867f9969a0be614e4577b9ed5c68a40db435f6c5918a6045c627aa75f9b",
  "logs": {
-  "decisions-2026-12.jsonl": 129535
+  "decisions-2026-12.jsonl": 173783
  },
  "day": "2026-12-30",
  "day_open": 6014.075949941742,
@@ -23,64 +23,64 @@
    "calls_right": 1,
    "agents": {
     "ingest": {
-     "runs": 261,
-     "last": 1798595400000,
+     "runs": 351,
+     "last": 1798622400000,
      "ok": true,
-     "said": "price 48,185.08"
+     "said": "price 48,629.30"
     },
     "inspect": {
-     "runs": 261,
-     "last": 1798595400000,
+     "runs": 351,
+     "last": 1798622400000,
      "ok": true,
      "said": "candle is good"
     },
     "measure": {
-     "runs": 261,
-     "last": 1798595400000,
+     "runs": 351,
+     "last": 1798622400000,
      "ok": true,
      "said": "tide_in False"
     },
     "release": {
-     "runs": 261,
-     "last": 1798595400000,
+     "runs": 351,
+     "last": 1798622400000,
      "ok": true,
      "said": "no open trade"
     },
     "review": {
-     "runs": 261,
-     "last": 1798595400000,
+     "runs": 351,
+     "last": 1798622400000,
      "ok": true,
      "said": "$1,000.00, 0 of 0 won"
     },
     "propose": {
-     "runs": 261,
-     "last": 1798595400000,
+     "runs": 351,
+     "last": 1798622400000,
      "ok": true,
      "said": "tide is out"
     },
     "guard": {
-     "runs": 261,
-     "last": 1798595400000,
+     "runs": 351,
+     "last": 1798622400000,
      "ok": true,
      "said": "nothing to approve"
     },
     "record": {
-     "runs": 261,
-     "last": 1798595400000,
+     "runs": 351,
+     "last": 1798622400000,
      "ok": true,
      "said": "decision written"
     },
     "seal": {
-     "runs": 261,
-     "last": 1798595400000,
+     "runs": 351,
+     "last": 1798622400000,
      "ok": true,
-     "said": "sealed f6df8485"
+     "said": "sealed ada24867"
     }
    }
   },
   "rsi": {
    "cash": 999.75,
-   "best": 1014.3907415558765,
+   "best": 1014.8051060002775,
    "position": {
     "side": "short",
     "sign": -1,
@@ -99,58 +99,58 @@
    "calls_right": 0,
    "agents": {
     "ingest": {
-     "runs": 261,
-     "last": 1798595400000,
+     "runs": 351,
+     "last": 1798622400000,
      "ok": true,
-     "said": "price 48,185.08"
+     "said": "price 48,629.30"
     },
     "inspect": {
-     "runs": 261,
-     "last": 1798595400000,
+     "runs": 351,
+     "last": 1798622400000,
      "ok": true,
      "said": "candle is good"
     },
     "measure": {
-     "runs": 261,
-     "last": 1798595400000,
+     "runs": 351,
+     "last": 1798622400000,
      "ok": true,
-     "said": "rsi 53.16"
+     "said": "rsi 52.63"
     },
     "release": {
-     "runs": 261,
-     "last": 1798595400000,
+     "runs": 351,
+     "last": 1798622400000,
      "ok": true,
      "said": "holding short from 49,208"
     },
     "review": {
-     "runs": 261,
-     "last": 1798595400000,
+     "runs": 351,
+     "last": 1798622400000,
      "ok": true,
-     "said": "$1,010.14, 0 of 0 won"
+     "said": "$1,005.63, 0 of 0 won"
     },
     "propose": {
-     "runs": 261,
-     "last": 1798595400000,
+     "runs": 351,
+     "last": 1798622400000,
      "ok": true,
      "said": "RSI 53"
     },
     "guard": {
-     "runs": 261,
-     "last": 1798595400000,
+     "runs": 351,
+     "last": 1798622400000,
      "ok": true,
      "said": "nothing to approve"
     },
     "record": {
-     "runs": 261,
-     "last": 1798595400000,
+     "runs": 351,
+     "last": 1798622400000,
      "ok": true,
      "said": "decision written"
     },
     "seal": {
-     "runs": 261,
-     "last": 1798595400000,
+     "runs": 351,
+     "last": 1798622400000,
      "ok": true,
-     "said": "sealed f6df8485"
+     "said": "sealed ada24867"
     }
    }
   },
@@ -166,64 +166,64 @@
    "calls_right": 0,
    "agents": {
     "ingest": {
-     "runs": 261,
-     "last": 1798595400000,
+     "runs": 351,
+     "last": 1798622400000,
      "ok": true,
-     "said": "price 48,185.08"
+     "said": "price 48,629.30"
     },
     "inspect": {
-     "runs": 261,
-     "last": 1798595400000,
+     "runs": 351,
+     "last": 1798622400000,
      "ok": true,
      "said": "candle is good"
     },
     "measure": {
-     "runs": 261,
-     "last": 1798595400000,
+     "runs": 351,
+     "last": 1798622400000,
      "ok": true,
-     "said": "session DRIFT, divergence_pct 0.361, limit_pct 1.0, heat 0.25, side None, fresh False"
+     "said": "session LONDON, divergence_pct 0.299, limit_pct 2.5, heat 0.177, side None, fresh False"
     },
     "release": {
-     "runs": 261,
-     "last": 1798595400000,
+     "runs": 351,
+     "last": 1798622400000,
      "ok": true,
      "said": "no open trade"
     },
     "review": {
-     "runs": 261,
-     "last": 1798595400000,
+     "runs": 351,
+     "last": 1798622400000,
      "ok": true,
      "said": "$1,000.00, 0 of 0 won"
     },
     "propose": {
-     "runs": 261,
-     "last": 1798595400000,
+     "runs": 351,
+     "last": 1798622400000,
      "ok": true,
-     "said": "DRIFT: +0.36% from anchor, needs 1.0%"
+     "said": "LONDON: +0.30% from anchor, needs 2.5%"
     },
     "guard": {
-     "runs": 261,
-     "last": 1798595400000,
+     "runs": 351,
+     "last": 1798622400000,
      "ok": true,
      "said": "nothing to approve"
     },
     "record": {
-     "runs": 261,
-     "last": 1798595400000,
+     "runs": 351,
+     "last": 1798622400000,
      "ok": true,
      "said": "decision written"
     },
     "seal": {
-     "runs": 261,
-     "last": 1798595400000,
+     "runs": 351,
+     "last": 1798622400000,
      "ok": true,
-     "said": "sealed f6df8485"
+     "said": "sealed ada24867"
     }
    }
   },
   "lion": {
    "cash": 999.8,
-   "best": 1004.095366395557,
+   "best": 1004.4331902400553,
    "position": {
     "side": "short",
     "sign": -1,
@@ -242,64 +242,64 @@
    "calls_right": 0,
    "agents": {
     "ingest": {
-     "runs": 261,
-     "last": 1798595400000,
+     "runs": 351,
+     "last": 1798622400000,
      "ok": true,
-     "said": "price 48,185.08"
+     "said": "price 48,629.30"
     },
     "inspect": {
-     "runs": 261,
-     "last": 1798595400000,
+     "runs": 351,
+     "last": 1798622400000,
      "ok": true,
      "said": "candle is good"
     },
     "measure": {
-     "runs": 261,
-     "last": 1798595400000,
+     "runs": 351,
+     "last": 1798622400000,
      "ok": true,
      "said": "bear_4h True, cross_4h False"
     },
     "release": {
-     "runs": 261,
-     "last": 1798595400000,
+     "runs": 351,
+     "last": 1798622400000,
      "ok": true,
      "said": "holding short from 48,286"
     },
     "review": {
-     "runs": 261,
-     "last": 1798595400000,
+     "runs": 351,
+     "last": 1798622400000,
      "ok": true,
-     "said": "$1,000.63, 0 of 0 won"
+     "said": "$996.95, 0 of 0 won"
     },
     "propose": {
-     "runs": 261,
-     "last": 1798595400000,
+     "runs": 351,
+     "last": 1798622400000,
      "ok": true,
      "said": "no new 4h cross"
     },
     "guard": {
-     "runs": 261,
-     "last": 1798595400000,
+     "runs": 351,
+     "last": 1798622400000,
      "ok": true,
      "said": "nothing to approve"
     },
     "record": {
-     "runs": 261,
-     "last": 1798595400000,
+     "runs": 351,
+     "last": 1798622400000,
      "ok": true,
      "said": "decision written"
     },
     "seal": {
-     "runs": 261,
-     "last": 1798595400000,
+     "runs": 351,
+     "last": 1798622400000,
      "ok": true,
-     "said": "sealed f6df8485"
+     "said": "sealed ada24867"
     }
    }
   },
   "gatekeeper": {
    "cash": 999.75,
-   "best": 1004.8113930145564,
+   "best": 1005.233935610228,
    "position": {
     "side": "short",
     "sign": -1,
@@ -318,58 +318,58 @@
    "calls_right": 0,
    "agents": {
     "ingest": {
-     "runs": 261,
-     "last": 1798595400000,
+     "runs": 351,
+     "last": 1798622400000,
      "ok": true,
-     "said": "price 48,185.08"
+     "said": "price 48,629.30"
     },
     "inspect": {
-     "runs": 261,
-     "last": 1798595400000,
+     "runs": 351,
+     "last": 1798622400000,
      "ok": true,
      "said": "candle is good"
     },
     "measure": {
-     "runs": 261,
-     "last": 1798595400000,
+     "runs": 351,
+     "last": 1798622400000,
      "ok": true,
-     "said": "bear_4h True, bear_1h True, cross False"
+     "said": "bear_4h True, bear_1h False, cross False"
     },
     "release": {
-     "runs": 261,
-     "last": 1798595400000,
+     "runs": 351,
+     "last": 1798622400000,
      "ok": true,
      "said": "holding short from 48,255"
     },
     "review": {
-     "runs": 261,
-     "last": 1798595400000,
+     "runs": 351,
+     "last": 1798622400000,
      "ok": true,
-     "said": "$1,000.48, 0 of 0 won"
+     "said": "$995.88, 0 of 0 won"
     },
     "propose": {
-     "runs": 261,
-     "last": 1798595400000,
+     "runs": 351,
+     "last": 1798622400000,
      "ok": true,
-     "said": "gate open, waiting for a cross"
+     "said": "gate closed: 4h and 1h are not both down"
     },
     "guard": {
-     "runs": 261,
-     "last": 1798595400000,
+     "runs": 351,
+     "last": 1798622400000,
      "ok": true,
      "said": "nothing to approve"
     },
     "record": {
-     "runs": 261,
-     "last": 1798595400000,
+     "runs": 351,
+     "last": 1798622400000,
      "ok": true,
      "said": "decision written"
     },
     "seal": {
-     "runs": 261,
-     "last": 1798595400000,
+     "runs": 351,
+     "last": 1798622400000,
      "ok": true,
-     "said": "sealed f6df8485"
+     "said": "sealed ada24867"
     }
    }
   },
@@ -385,58 +385,58 @@
    "calls_right": 0,
    "agents": {
     "ingest": {
-     "runs": 261,
-     "last": 1798595400000,
+     "runs": 351,
+     "last": 1798622400000,
      "ok": true,
-     "said": "price 48,185.08"
+     "said": "price 48,629.30"
     },
     "inspect": {
-     "runs": 261,
-     "last": 1798595400000,
+     "runs": 351,
+     "last": 1798622400000,
      "ok": true,
      "said": "candle is good"
     },
     "measure": {
-     "runs": 261,
-     "last": 1798595400000,
+     "runs": 351,
+     "last": 1798622400000,
      "ok": true,
      "said": "swing_low 47666.0, break False, exhausted False"
     },
     "release": {
-     "runs": 261,
-     "last": 1798595400000,
+     "runs": 351,
+     "last": 1798622400000,
      "ok": true,
      "said": "no open trade"
     },
     "review": {
-     "runs": 261,
-     "last": 1798595400000,
+     "runs": 351,
+     "last": 1798622400000,
      "ok": true,
      "said": "$1,000.00, 0 of 0 won"
     },
     "propose": {
-     "runs": 261,
-     "last": 1798595400000,
+     "runs": 351,
+     "last": 1798622400000,
      "ok": true,
      "said": "trigger is a 4h close under 46,713"
     },
     "guard": {
-     "runs": 261,
-     "last": 1798595400000,
+     "runs": 351,
+     "last": 1798622400000,
      "ok": true,
      "said": "nothing to approve"
     },
     "record": {
-     "runs": 261,
-     "last": 1798595400000,
+     "runs": 351,
+     "last": 1798622400000,
      "ok": true,
      "said": "decision written"
     },
     "seal": {
-     "runs": 261,
-     "last": 1798595400000,
+     "runs": 351,
+     "last": 1798622400000,
      "ok": true,
-     "said": "sealed f6df8485"
+     "said": "sealed ada24867"
     }
    }
   }
